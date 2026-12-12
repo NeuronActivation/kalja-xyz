@@ -112,9 +112,23 @@ test("plays through cards, replays, and resets to the start", async ({
   await expect(page.locator("progress")).toHaveAttribute("value", "1");
   await expect(page.locator("main article h2")).toBeVisible();
   await page.getByRole("button", { name: "Back to start" }).click();
+  await page
+    .getByRole("dialog", { name: "Leave the game?" })
+    .getByRole("button", { name: "Leave" })
+    .click();
   await expect(
     page.getByRole("button", { name: "Start", exact: true }),
   ).toBeVisible();
+});
+
+test("keeps the game when leaving is cancelled", async ({ page }) => {
+  await startTwoPlayerGame(page);
+  await page.getByRole("button", { name: "Back to start" }).click();
+  const dialog = page.getByRole("dialog", { name: "Leave the game?" });
+  await dialog.getByRole("button", { name: "Keep playing" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("main article h2")).toBeVisible();
+  await expect(page.locator("progress")).toHaveAttribute("value", "1");
 });
 
 test("rerolls the current card", async ({ page }) => {

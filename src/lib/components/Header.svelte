@@ -3,7 +3,10 @@ import { locale, t } from 'svelte-i18n';
 import { Language } from '#lib/constants/language.ts';
 import { gameStore } from '#lib/stores/gameStore.ts';
 import { languageStore } from '#lib/stores/languageStore.ts';
-import ReloadIcon from '#lib/components/icons/ReloadIcon.svelte';
+import { ApplicationState } from '#lib/constants/applicationState.ts';
+import HomeIcon from '#lib/components/icons/HomeIcon.svelte';
+
+let dialog: HTMLDialogElement;
 
 /**
  * Handles language selection change.
@@ -19,6 +22,27 @@ async function changeLanguage(event: Event) {
 	await languageStore.changeLanguage(newLanguage);
 	gameStore.updateCards();
 }
+
+/** Asks for confirmation before resetting when there is progress to lose. */
+function requestReset() {
+	const { state, players } = $gameStore;
+	const hasProgress =
+		state === ApplicationState.PLAYING ||
+		(state === ApplicationState.LOBBY && players.length > 0);
+
+	if (hasProgress) dialog.showModal();
+	else gameStore.reset();
+}
+
+function confirmReset() {
+	dialog.close();
+	gameStore.reset();
+}
+
+/** Closes the dialog when its backdrop is clicked. */
+function clickDialog(event: MouseEvent) {
+	if (event.target === dialog) dialog.close();
+}
 </script>
 
 <select
@@ -33,9 +57,31 @@ async function changeLanguage(event: Event) {
 	{/each}
 </select>
 
-<button class="reset" on:click={gameStore.reset} title={$t('back-to-start')}>
-	<ReloadIcon size="1.3rem" />
+<button
+	class="reset"
+	on:click={requestReset}
+	aria-label={$t('back-to-start')}
+	title={$t('back-to-start')}
+>
+	<HomeIcon size="1.3rem" />
 </button>
+
+<dialog
+	class="confirm-reset"
+	bind:this={dialog}
+	on:click={clickDialog}
+	aria-labelledby="confirm-reset-title"
+>
+	<h2 id="confirm-reset-title">{$t('leave-game.title')}</h2>
+	<p>{$t('leave-game.description')}</p>
+	<form method="dialog" class="confirm-reset__actions">
+		<!-- svelte-ignore a11y_autofocus -->
+		<button class="button" autofocus>{$t('leave-game.cancel')}</button>
+		<button type="button" class="button button--chili" on:click={confirmReset}>
+			{$t('leave-game.confirm')}
+		</button>
+	</form>
+</dialog>
 
 <style>
 /* Ink discs with a foam rim, readable over both the foam and the empty glass. */
@@ -90,5 +136,53 @@ async function changeLanguage(event: Event) {
 .language option {
 	color: var(--ink);
 	background: var(--paper);
+}
+
+.confirm-reset {
+	width: min(100% - 2rem, 22rem);
+	margin: auto;
+	padding: 1.75rem 1.75rem 1.5rem;
+	border: 0;
+	border-radius: 22px;
+	background: var(--paper);
+	color: var(--ink);
+	text-align: center;
+	box-shadow:
+		0 4px 0 var(--paper-edge),
+		0 24px 48px -12px rgba(11, 17, 48, 0.7);
+}
+
+.confirm-reset[open] {
+	animation: drop-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+.confirm-reset::backdrop {
+	background: rgba(20, 28, 51, 0.75);
+	-webkit-backdrop-filter: blur(3px);
+	backdrop-filter: blur(3px);
+}
+
+.confirm-reset h2 {
+	margin-bottom: 0.4rem;
+	font-size: 1.75rem;
+}
+
+.confirm-reset p {
+	margin-bottom: 1.5rem;
+	color: var(--ink-soft);
+}
+
+.confirm-reset__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	justify-content: center;
+}
+
+@keyframes drop-in {
+	from {
+		opacity: 0;
+		transform: translateY(-24px) rotate(4deg) scale(0.9);
+	}
 }
 </style>

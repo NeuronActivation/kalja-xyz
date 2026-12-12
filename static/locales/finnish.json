@@ -21,6 +21,12 @@
     "source-code": "Lähdekoodi",
     "original-logo": "Alkuperäinen vuodelta 2022, tehnyt",
     "close": "Sulje",
+    "leave-game": {
+        "title": "Lopetetaanko peli?",
+        "description": "Pelaajat ja pelin eteneminen menetetään.",
+        "cancel": "Jatka pelaamista",
+        "confirm": "Lopeta"
+    },
     "not-found": {
         "title": "Sivua ei löytynyt",
         "description": "Etsimääsi sivua ei ole olemassa.",

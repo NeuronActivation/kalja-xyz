@@ -21,6 +21,12 @@
     "source-code": "Source code",
     "original-logo": "The original from 2022 by",
     "close": "Close",
+    "leave-game": {
+        "title": "Leave the game?",
+        "description": "Players and game progress will be lost.",
+        "cancel": "Keep playing",
+        "confirm": "Leave"
+    },
     "not-found": {
         "title": "Page not found",
         "description": "The page you're looking for doesn't exist.",
