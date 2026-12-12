@@ -72,6 +72,50 @@ describe('createCards', () => {
 		});
 	});
 
+	it('should localize the negation of a card even when the negation is filtered out', async () => {
+		const cardsWithNegation: Card[] = [
+			{
+				...mockCards[0],
+				id: 10,
+				title: { [Language.EN]: 'Original EN', [Language.FI]: 'Alkuperäinen FI' },
+				description: {
+					[Language.EN]: 'Original description',
+					[Language.FI]: 'Alkuperäinen kuvaus',
+				},
+				tags: [Tag.CLASSIC],
+				negationId: 11,
+			},
+			{
+				...mockCards[1],
+				id: 11,
+				title: { [Language.EN]: 'Negation EN', [Language.FI]: 'Vastakohta FI' },
+				description: {
+					[Language.EN]: 'Negation description',
+					[Language.FI]: 'Vastakohta kuvaus',
+				},
+				tags: [Tag.EVENT],
+			},
+		];
+
+		vi.mocked(fetch).mockResolvedValueOnce({
+			json: () => Promise.resolve({ cards: cardsWithNegation }),
+		} as Response);
+
+		const result = await createCards(1, [Tag.CLASSIC], []);
+
+		expect(result![Language.EN].cards[0]).toMatchObject({
+			id: 10,
+			title: 'Original EN',
+			negationId: 11,
+			negation: {
+				id: 11,
+				title: 'Negation EN',
+				description: 'Negation description',
+				tags: [Tag.EVENT],
+			},
+		});
+	});
+
 	it('should shuffle with a seed from createSeed', async () => {
 		vi.mocked(fetch).mockResolvedValueOnce({
 			json: () => Promise.resolve({ cards: mockCards }),

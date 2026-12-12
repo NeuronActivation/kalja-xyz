@@ -133,6 +133,7 @@
     },
     {
       "id": 9,
+      "negationId": 10,
       "title": {
         "en": "Oldest Drinks",
         "fi": "Vanhin juo"
@@ -145,6 +146,7 @@
     },
     {
       "id": 10,
+      "negationId": 9,
       "title": {
         "en": "Youngest Drinks",
         "fi": "Nuorin juo"
@@ -157,6 +159,7 @@
     },
     {
       "id": 11,
+      "negationId": 12,
       "title": {
         "en": "Tallest Drinks",
         "fi": "Pisin juo"
@@ -169,6 +172,7 @@
     },
     {
       "id": 12,
+      "negationId": 11,
       "title": {
         "en": "Shortest Drinks",
         "fi": "Lyhyin juo"
@@ -181,6 +185,7 @@
     },
     {
       "id": 13,
+      "negationId": 14,
       "title": {
         "en": "Strongest Drink",
         "fi": "Vahvinta juomaa juova juo"
@@ -195,6 +200,7 @@
     },
     {
       "id": 14,
+      "negationId": 13,
       "title": {
         "en": "Weakest Drink",
         "fi": "Laimeinta juomaa juova juo"
@@ -238,6 +244,7 @@
     },
     {
       "id": 17,
+      "negationId": 43,
       "title": {
         "en": "Never Have I Ever...",
         "fi": "En ole koskaan..."
@@ -496,6 +503,7 @@
     },
     {
       "id": 35,
+      "negationId": 36,
       "title": {
         "en": "Damn Rats",
         "fi": "Vitun rotat"
@@ -508,6 +516,7 @@
     },
     {
       "id": 36,
+      "negationId": 35,
       "title": {
         "en": "Baa Baa",
         "fi": "Bää bää"
@@ -532,6 +541,7 @@
     },
     {
       "id": 38,
+      "negationId": 39,
       "title": {
         "en": "Drinking Game Virgin",
         "fi": "Juomapeli-neitsyt"
@@ -544,6 +554,7 @@
     },
     {
       "id": 39,
+      "negationId": 38,
       "title": {
         "en": "Veterans",
         "fi": "Veteraanit"
@@ -596,6 +607,7 @@
     },
     {
       "id": 43,
+      "negationId": 17,
       "title": {
         "en": "I have...",
         "fi": "Olen joskus..."
@@ -1011,6 +1023,7 @@
     },
     {
       "id": 72,
+      "negationId": 73,
       "title": {
         "en": "isEven(bday)",
         "fi": "isEven(bday)"
@@ -1023,6 +1036,7 @@
     },
     {
       "id": 73,
+      "negationId": 72,
       "title": {
         "en": "isOdd(bday)",
         "fi": "isOdd(bday)"
@@ -1399,6 +1413,7 @@
     },
     {
       "id": 101,
+      "negationId": 102,
       "title": {
         "en": "Vowel-initial",
         "fi": "Vokaalialkuiset"
@@ -1411,6 +1426,7 @@
     },
     {
       "id": 102,
+      "negationId": 101,
       "title": {
         "en": "Consonant-initial",
         "fi": "Konsonanttialkuiset"
@@ -2030,6 +2046,7 @@
     },
     {
       "id": 149,
+      "negationId": 150,
       "title": {
         "en": "Guys' night",
         "fi": "Äijien ilta"
@@ -2042,6 +2059,7 @@
     },
     {
       "id": 150,
+      "negationId": 149,
       "title": {
         "en": "Girls' night",
         "fi": "Tyttöjen ilta"
@@ -2114,6 +2132,7 @@
     },
     {
       "id": 156,
+      "negationId": 157,
       "title": {
         "en": "University grads",
         "fi": "Korkeakoulusta valmistuneet"
@@ -2126,6 +2145,7 @@
     },
     {
       "id": 157,
+      "negationId": 156,
       "title": {
         "en": "Blue collars",
         "fi": "Elämänkoululaiset"
