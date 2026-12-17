@@ -133,6 +133,7 @@
     },
     {
       "id": 9,
+      "negationId": 10,
       "title": {
         "en": "Oldest Drinks",
         "fi": "Vanhin juo"
@@ -145,6 +146,7 @@
     },
     {
       "id": 10,
+      "negationId": 9,
       "title": {
         "en": "Youngest Drinks",
         "fi": "Nuorin juo"
@@ -157,6 +159,7 @@
     },
     {
       "id": 11,
+      "negationId": 12,
       "title": {
         "en": "Tallest Drinks",
         "fi": "Pisin juo"
@@ -169,6 +172,7 @@
     },
     {
       "id": 12,
+      "negationId": 11,
       "title": {
         "en": "Shortest Drinks",
         "fi": "Lyhyin juo"
@@ -181,6 +185,7 @@
     },
     {
       "id": 13,
+      "negationId": 14,
       "title": {
         "en": "Strongest Drink",
         "fi": "Vahvinta juomaa juova juo"
@@ -195,6 +200,7 @@
     },
     {
       "id": 14,
+      "negationId": 13,
       "title": {
         "en": "Weakest Drink",
         "fi": "Laimeinta juomaa juova juo"
@@ -238,6 +244,7 @@
     },
     {
       "id": 17,
+      "negationId": 43,
       "title": {
         "en": "Never Have I Ever...",
         "fi": "En ole koskaan..."
@@ -496,6 +503,7 @@
     },
     {
       "id": 35,
+      "negationId": 36,
       "title": {
         "en": "Damn Rats",
         "fi": "Vitun rotat"
@@ -508,6 +516,7 @@
     },
     {
       "id": 36,
+      "negationId": 35,
       "title": {
         "en": "Baa Baa",
         "fi": "Bää bää"
@@ -532,6 +541,7 @@
     },
     {
       "id": 38,
+      "negationId": 39,
       "title": {
         "en": "Drinking Game Virgin",
         "fi": "Juomapeli-neitsyt"
@@ -544,6 +554,7 @@
     },
     {
       "id": 39,
+      "negationId": 38,
       "title": {
         "en": "Veterans",
         "fi": "Veteraanit"
@@ -596,6 +607,7 @@
     },
     {
       "id": 43,
+      "negationId": 17,
       "title": {
         "en": "I have...",
         "fi": "Olen joskus..."
@@ -1011,6 +1023,7 @@
     },
     {
       "id": 72,
+      "negationId": 73,
       "title": {
         "en": "isEven(bday)",
         "fi": "isEven(bday)"
@@ -1023,6 +1036,7 @@
     },
     {
       "id": 73,
+      "negationId": 72,
       "title": {
         "en": "isOdd(bday)",
         "fi": "isOdd(bday)"
@@ -1306,7 +1320,8 @@
         "en": "Players who have Android must drink.",
         "fi": "Pelaajat, jotka käyttävät Android-puhelimia juovat."
       },
-      "tags": []
+      "tags": [],
+      "negationId": 94
     },
     {
       "id": 94,
@@ -1318,7 +1333,8 @@
         "en": "Players who have iPhone must drink.",
         "fi": "Pelaajat, jotka käyttävät iPhone-puhelimia juovat."
       },
-      "tags": []
+      "tags": [],
+      "negationId": 93
     },
     {
       "id": 95,
@@ -1399,6 +1415,7 @@
     },
     {
       "id": 101,
+      "negationId": 102,
       "title": {
         "en": "Vowel-initial",
         "fi": "Vokaalialkuiset"
@@ -1411,6 +1428,7 @@
     },
     {
       "id": 102,
+      "negationId": 101,
       "title": {
         "en": "Consonant-initial",
         "fi": "Konsonanttialkuiset"
@@ -1500,7 +1518,8 @@
       },
       "tags": [
         "random_target"
-      ]
+      ],
+      "negationId": 109
     },
     {
       "id": 109,
@@ -1514,7 +1533,8 @@
       },
       "tags": [
         "random_target"
-      ]
+      ],
+      "negationId": 108
     },
     {
       "id": 110,
@@ -1834,7 +1854,8 @@
         "en": "All blonds must drink.",
         "fi": "Kaikki vaaleahiuksiset juovat."
       },
-      "tags": []
+      "tags": [],
+      "negationId": 134
     },
     {
       "id": 134,
@@ -1846,7 +1867,8 @@
         "en": "All brunettes must drink.",
         "fi": "Kaikki tummahiuksiset juovat."
       },
-      "tags": []
+      "tags": [],
+      "negationId": 133
     },
     {
       "id": 135,
@@ -1964,7 +1986,9 @@
         "en": "The player with biggest cleavage must drink.",
         "fi": "Isorintaisin pelaaja juo."
       },
-      "tags": [ "physical" ]
+      "tags": [
+        "physical"
+      ]
     },
     {
       "id": 144,
@@ -2030,6 +2054,7 @@
     },
     {
       "id": 149,
+      "negationId": 150,
       "title": {
         "en": "Guys' night",
         "fi": "Äijien ilta"
@@ -2042,6 +2067,7 @@
     },
     {
       "id": 150,
+      "negationId": 149,
       "title": {
         "en": "Girls' night",
         "fi": "Tyttöjen ilta"
@@ -2114,6 +2140,7 @@
     },
     {
       "id": 156,
+      "negationId": 157,
       "title": {
         "en": "University grads",
         "fi": "Korkeakoulusta valmistuneet"
@@ -2122,10 +2149,11 @@
         "en": "People with college degrees drink.",
         "fi": "Korkeakoulusta valmistuneet juovat."
       },
-        "tags": []
+      "tags": []
     },
     {
       "id": 157,
+      "negationId": 156,
       "title": {
         "en": "Blue collars",
         "fi": "Elämänkoululaiset"
@@ -2170,7 +2198,9 @@
         "en": "Spin the bottle, to whoever it lands, must drink.",
         "fi": "Pyöritä pulloa, pullon osoittama henkilö juo."
       },
-      "tags": [ "physical" ]
+      "tags": [
+        "physical"
+      ]
     },
     {
       "id": 161,
@@ -2206,7 +2236,9 @@
         "en": "Lie on your back and drink.",
         "fi": "Makaa selälläsi ja juo."
       },
-      "tags": [ "physical" ]
+      "tags": [
+        "physical"
+      ]
     },
     {
       "id": 164,
@@ -2218,7 +2250,10 @@
         "en": "Everyone stands on one leg like a flamingo for one round.",
         "fi": "Kaikki seisovat yhdellä jalalla kuten flamingo yhden kierroksen ajan."
       },
-      "tags": [ "event", "physical"]
+      "tags": [
+        "event",
+        "physical"
+      ]
     },
     {
       "id": 165,
@@ -2230,7 +2265,9 @@
         "en": "Vote for the player who most likely wouldn't pass a drug test right now.",
         "fi": "Äänestäkää joukostanne pelaaja joka todennäköisimmin ei läpäisisi huumetestiä juuri nyt."
       },
-      "tags": [ "voting" ]
+      "tags": [
+        "voting"
+      ]
     },
     {
       "id": 166,
@@ -2242,7 +2279,10 @@
         "en": "For one round talk with the voice of Marge Simpson.",
         "fi": "Puhu yhden kierroksen ajan Marge Simpsonin äänellä."
       },
-      "tags": [ "event", "humiliation" ]
+      "tags": [
+        "event",
+        "humiliation"
+      ]
     },
     {
       "id": 167,
@@ -2266,7 +2306,9 @@
         "en": "Start naming NATO alphabet in alphabetic order (Alpha, Bravo, Charlie...). The first player who fails drinks.",
         "fi": "Alkakaa luettelemaan NATO-aakkosia aakkosjärjestyksessä (Alpha, Bravo, Charlie...). Ensimmäinen pelaaja joka epäonnistuu juo."
       },
-      "tags": [ "knowledge" ]
+      "tags": [
+        "knowledge"
+      ]
     }
   ]
 }

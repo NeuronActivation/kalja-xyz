@@ -1,7 +1,9 @@
 <script lang="ts">
 import { t } from 'svelte-i18n';
 import type { GameState } from '#lib/interfaces/gameState.ts';
+import type { LanguageSpecificCard } from '#lib/interfaces/card.ts';
 import { gameStore } from '#lib/stores/gameStore.ts';
+import NegationIcon from '#lib/components/icons/NegationIcon.svelte';
 import ReloadIcon from '#lib/components/icons/ReloadIcon.svelte';
 import { onMount, tick } from 'svelte';
 import { getTarget } from '#lib/managers/game.ts';
@@ -12,6 +14,9 @@ gameStore.subscribe((value) => (gameState = value));
 let targetPlayer: string;
 let nameEl: HTMLElement;
 let statusEl: HTMLElement;
+let currentCard: LanguageSpecificCard;
+
+$: currentCard = gameState.cards[gameState.currentCardIndex];
 
 $: beerLevel = (() => {
 	const { currentCardIndex, cardAmount } = gameState;
@@ -48,7 +53,7 @@ $: (beerLevel, tick().then(updateClips));
 
 $: {
 	const index = gameState.currentCardIndex;
-	if (gameState.cards[index]?.targetPlayer) {
+	if (currentCard.targetPlayer) {
 		const storedTarget = getPersistentTarget(index);
 		if (storedTarget) {
 			targetPlayer = storedTarget;
@@ -62,11 +67,11 @@ $: {
 onMount(() => {
 	// Ensure the target is set after mount.
 	const index = gameState.currentCardIndex;
-	if (!targetPlayer && gameState.cards[index]?.targetPlayer) {
+	if (!targetPlayer && currentCard.targetPlayer) {
 		targetPlayer = getPersistentTarget(index) || getTarget(gameState);
 		setPersistentTarget(index, targetPlayer);
 	}
-	// Ensure shown card is a potentially rerolled new card.
+	// Ensure the shown card is a potentially rerolled new card.
 	gameStore.updateCards();
 	// The display font changes the name's height once it has loaded.
 	document.fonts?.ready.then(updateClips);
@@ -84,19 +89,29 @@ onMount(() => {
 	</span>
 </h1>
 
-{#key gameState.cards[gameState.currentCardIndex].id}
-	<article class="card">
+{#key currentCard.id}
+	<article class="card" class:has-negation={currentCard.negation}>
 		<button class="reroll" on:click={gameStore.reroll} title={$t('reroll')}>
 			<ReloadIcon size="1.3rem" />
 		</button>
-		<h2>{gameState.cards[gameState.currentCardIndex].title}</h2>
+		<h2>{currentCard.title}</h2>
 		<p>
-			{gameState.cards[gameState.currentCardIndex].description}
+			{currentCard.description}
 		</p>
-		{#if gameState.cards[gameState.currentCardIndex].targetPlayer}
+		{#if currentCard.targetPlayer}
 			<b class="target-line">
 				{$t('target')}: <span class="target-name">{targetPlayer}</span>
 			</b>
+		{/if}
+		{#if currentCard.negation}
+			<button
+				class="negation"
+				on:click={gameStore.negate}
+				aria-label={$t('negation')}
+				title={$t('negation-tooltip')}
+			>
+				<NegationIcon size="1.3rem" />
+			</button>
 		{/if}
 	</article>
 {/key}
@@ -177,6 +192,11 @@ onMount(() => {
 	animation: deal 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
 }
 
+/* Leaves room for the negation button tucked into the bottom-right corner. */
+.card.has-negation {
+	padding-bottom: 4.75rem;
+}
+
 .card::before {
 	content: '';
 	position: absolute;
@@ -225,10 +245,8 @@ h2 {
 	line-height: 1.1;
 }
 
-.reroll {
-	position: absolute;
-	top: 1.1rem;
-	right: 1.1rem;
+.reroll,
+.negation {
 	display: grid;
 	place-items: center;
 	width: 2.75rem;
@@ -243,7 +261,20 @@ h2 {
 		color 0.15s;
 }
 
-.reroll:hover {
+.reroll {
+	position: absolute;
+	top: 1.1rem;
+	right: 1.1rem;
+}
+
+.negation {
+	position: absolute;
+	right: 1.1rem;
+	bottom: 1.1rem;
+}
+
+.reroll:hover,
+.negation:hover {
 	background: rgba(24, 33, 74, 0.08);
 	color: var(--ink);
 }
@@ -306,6 +337,11 @@ h2 {
 	.reroll {
 		top: 0.75rem;
 		right: 0.75rem;
+	}
+
+	.negation {
+		right: 0.75rem;
+		bottom: 0.75rem;
 	}
 }
 </style>
