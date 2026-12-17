@@ -15,17 +15,8 @@ let targetPlayer: string;
 let nameEl: HTMLElement;
 let statusEl: HTMLElement;
 let currentCard: LanguageSpecificCard;
-let displayCard: LanguageSpecificCard;
-let negation = { key: '', shown: false };
 
 $: currentCard = gameState.cards[gameState.currentCardIndex];
-$: {
-	const key = `${gameState.currentCardIndex}:${currentCard.id}`;
-	if (key !== negation.key) {
-		negation = { key, shown: false };
-	}
-}
-$: displayCard = negation.shown && currentCard.negation ? currentCard.negation : currentCard;
 
 $: beerLevel = (() => {
 	const { currentCardIndex, cardAmount } = gameState;
@@ -62,7 +53,7 @@ $: (beerLevel, tick().then(updateClips));
 
 $: {
 	const index = gameState.currentCardIndex;
-	if (displayCard.targetPlayer) {
+	if (currentCard.targetPlayer) {
 		const storedTarget = getPersistentTarget(index);
 		if (storedTarget) {
 			targetPlayer = storedTarget;
@@ -73,16 +64,10 @@ $: {
 	}
 }
 
-/** Rerolls the current card and clears a shown negation. */
-function reroll() {
-	negation = { ...negation, shown: false };
-	gameStore.reroll();
-}
-
 onMount(() => {
 	// Ensure the target is set after mount.
 	const index = gameState.currentCardIndex;
-	if (!targetPlayer && displayCard.targetPlayer) {
+	if (!targetPlayer && currentCard.targetPlayer) {
 		targetPlayer = getPersistentTarget(index) || getTarget(gameState);
 		setPersistentTarget(index, targetPlayer);
 	}
@@ -104,16 +89,16 @@ onMount(() => {
 	</span>
 </h1>
 
-{#key displayCard.id}
+{#key currentCard.id}
 	<article class="card" class:has-negation={currentCard.negation}>
-		<button class="reroll" on:click={reroll} title={$t('reroll')}>
+		<button class="reroll" on:click={gameStore.reroll} title={$t('reroll')}>
 			<ReloadIcon size="1.3rem" />
 		</button>
-		<h2>{displayCard.title}</h2>
+		<h2>{currentCard.title}</h2>
 		<p>
-			{displayCard.description}
+			{currentCard.description}
 		</p>
-		{#if displayCard.targetPlayer}
+		{#if currentCard.targetPlayer}
 			<b class="target-line">
 				{$t('target')}: <span class="target-name">{targetPlayer}</span>
 			</b>
@@ -121,10 +106,8 @@ onMount(() => {
 		{#if currentCard.negation}
 			<button
 				class="negation"
-				class:pressed={negation.shown}
-				on:click={() => (negation = { ...negation, shown: !negation.shown })}
+				on:click={gameStore.negate}
 				aria-label={$t('negation')}
-				aria-pressed={negation.shown}
 				title={$t('negation-tooltip')}
 			>
 				<NegationIcon size="1.3rem" />
@@ -296,10 +279,6 @@ h2 {
 	color: var(--ink);
 }
 
-.negation.pressed {
-	background: rgba(24, 33, 74, 0.08);
-	color: var(--ink);
-}
 
 /* A slip tucked under the coaster for ongoing whole-round tasks. */
 .event-notice {

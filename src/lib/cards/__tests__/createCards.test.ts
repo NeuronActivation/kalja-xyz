@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createCards, fetchAndFilterCards } from '#lib/cards/createCards.ts';
 import { Language } from '#lib/constants/language.ts';
 import { Tag } from '#lib/constants/tag.ts';
@@ -72,7 +74,7 @@ describe('createCards', () => {
 		});
 	});
 
-	it('should localize the negation of a card even when the negation is filtered out', async () => {
+	it('should localize the negation of a card even when the negation is not included by tag selection', async () => {
 		const cardsWithNegation: Card[] = [
 			{
 				...mockCards[0],
@@ -93,7 +95,7 @@ describe('createCards', () => {
 					[Language.EN]: 'Negation description',
 					[Language.FI]: 'Vastakohta kuvaus',
 				},
-				tags: [Tag.EVENT],
+				tags: [Tag.CREATIVE],
 			},
 		];
 
@@ -111,7 +113,7 @@ describe('createCards', () => {
 				id: 11,
 				title: 'Negation EN',
 				description: 'Negation description',
-				tags: [Tag.EVENT],
+				tags: [Tag.CREATIVE],
 			},
 		});
 	});
@@ -157,6 +159,66 @@ describe('createCards', () => {
 		expect(result![Language.FI].cards).toHaveLength(1);
 	});
 });
+
+	it('should not attach a negation that is excluded by tags', async () => {
+		const cardsWithNegation: Card[] = [
+			{
+				...mockCards[0],
+				id: 10,
+				title: { [Language.EN]: 'Original EN', [Language.FI]: 'Alkuperäinen FI' },
+				description: { [Language.EN]: 'Original description', [Language.FI]: 'Alkuperäinen kuvaus' },
+				tags: [Tag.CLASSIC],
+				negationId: 11,
+			},
+			{
+				...mockCards[1],
+				id: 11,
+				title: { [Language.EN]: 'Negation EN', [Language.FI]: 'Vastakohta FI' },
+				description: { [Language.EN]: 'Negation description', [Language.FI]: 'Vastakohta kuvaus' },
+				tags: [Tag.CREATIVE],
+			},
+		];
+
+		vi.mocked(fetch).mockResolvedValueOnce({
+			json: () => Promise.resolve({ cards: cardsWithNegation }),
+		} as Response);
+
+		const result = await createCards(1, [Tag.CLASSIC], [Tag.CREATIVE]);
+
+		expect(result![Language.EN].cards[0]).toMatchObject({
+			id: 10,
+			title: 'Original EN',
+		});
+		expect(result![Language.EN].cards[0].negation).toBeUndefined();
+	});
+
+	it('should not attach negations to event cards', async () => {
+		const cardsWithNegation: Card[] = [
+			{
+				...mockCards[0],
+				id: 10,
+				title: { [Language.EN]: 'Event EN', [Language.FI]: 'Tapahtuma FI' },
+				description: { [Language.EN]: 'Event', [Language.FI]: 'Tapahtuma' },
+				tags: [Tag.EVENT],
+				negationId: 11,
+			},
+			{
+				...mockCards[1],
+				id: 11,
+				title: { [Language.EN]: 'Other EN', [Language.FI]: 'Toinen FI' },
+				description: { [Language.EN]: 'Other', [Language.FI]: 'Toinen' },
+				tags: [Tag.CLASSIC],
+			},
+		];
+
+		vi.mocked(fetch).mockResolvedValueOnce({
+			json: () => Promise.resolve({ cards: cardsWithNegation }),
+		} as Response);
+
+		const result = await createCards(1, [Tag.EVENT], []);
+
+		expect(result![Language.EN].cards[0].negation).toBeUndefined();
+	});
 
 describe('fetchAndFilterCards', () => {
 	beforeEach(() => {
@@ -231,5 +293,23 @@ describe('fetchAndFilterCards', () => {
 
 		expect(seededShuffle).toHaveBeenCalledWith(expect.any(Array), 42);
 		expect(result).toBe(shuffledCards);
+	});
+});
+
+describe('cards.json negation pairs', () => {
+	it('has reciprocal negationIds that point to existing non-event cards', () => {
+		const file = readFileSync(resolve(process.cwd(), 'static/cards/cards.json'), 'utf-8');
+		const { cards } = JSON.parse(file) as { cards: Card[] };
+		const byId = new Map(cards.map((card) => [card.id, card]));
+
+		for (const card of cards) {
+			if (card.negationId === undefined) continue;
+
+			const other = byId.get(card.negationId);
+			expect(other, `card ${card.id} points to missing negationId ${card.negationId}`).toBeDefined();
+			expect(other!.negationId, `card ${card.id} negation is not reciprocal`).toBe(card.id);
+			expect(card.tags.includes(Tag.EVENT), `event card ${card.id} must not have a negation`).toBe(false);
+			expect(other!.tags.includes(Tag.EVENT), `event card ${other!.id} must not have a negation`).toBe(false);
+		}
 	});
 });

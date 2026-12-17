@@ -25,13 +25,7 @@ interface LocalizedText {
 }
 
 /** A non-localized card that can be shown as the negation of another card. */
-interface CardNegation extends BaseCard {
-	/** The title or name of the card. */
-	title: LocalizedText;
-
-	/** A description explaining the card's challenge. */
-	description: LocalizedText;
-}
+type CardNegation = Omit<Card, 'negation'>;
 
 /** Data structure corresponding to "cards.json". */
 export interface Card extends BaseCard {

@@ -41,18 +41,36 @@ function toLanguageCard(card: Card, lang: Language): LanguageSpecificCard {
 }
 
 /**
- * Attaches negation data to cards before any tag filtering is applied, so the
+ * Attaches negation data to cards before tag filtering is applied, so the
  * opposite card is available even when it would not pass the selected tags.
+ * Excluded tags are still respected so a negation cannot surface a card the
+ * player explicitly filtered out.
  * @param cards The full list of cards.
+ * @param excludedTags Tags that must not appear on a negation.
  * @returns Cards with their negation data attached where applicable.
  */
-function attachNegations(cards: Card[]): Card[] {
+function attachNegations(cards: Card[], excludedTags: Tag[]): Card[] {
 	return cards.map((card) => {
 		const negatedCard =
 			card.negationId === undefined
 				? undefined
 				: cards.find((candidate) => candidate.id === card.negationId);
 		if (!negatedCard) {
+			return card;
+		}
+
+		// Event cards must not have negations: negation is a display/selection
+		// variant and must not change timed-event or target semantics mid-game.
+		const isEventCard =
+			card.tags.includes(Tag.EVENT) || negatedCard.tags.includes(Tag.EVENT);
+		if (isEventCard) {
+			return card;
+		}
+
+		const isExcluded =
+			negatedCard.tags.some((tag) => excludedTags.includes(tag)) ||
+			(excludedTags.includes(Tag.UNTAGGED) && negatedCard.tags.length === 0);
+		if (isExcluded) {
 			return card;
 		}
 
@@ -128,7 +146,7 @@ export async function fetchAndFilterCards(
 ): Promise<Card[]> {
 	try {
 		const cards = await fetchSourceCards();
-		const cardsWithNegations = attachNegations(cards);
+		const cardsWithNegations = attachNegations(cards, excludedTags);
 
 		// Filter only cards that contain at least one of the given tags.
 		// If "untagged" is selected, include cards with no tags.
