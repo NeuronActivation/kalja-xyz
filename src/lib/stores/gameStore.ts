@@ -180,7 +180,9 @@ function createGameStore() {
 					for (const lang of Object.values(Language)) {
 						const langData = data[lang];
 						if (!langData?.cards) continue;
-						langData.cards = langData.cards.map((c) => (isPairCard(c) ? toNegation(c) : c));
+						langData.cards = langData.cards.map((c) =>
+							isPairCard(c) ? toNegation(c) : c,
+						);
 					}
 					return { ...data };
 				});

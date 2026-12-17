@@ -279,7 +279,6 @@ h2 {
 	color: var(--ink);
 }
 
-
 /* A slip tucked under the coaster for ongoing whole-round tasks. */
 .event-notice {
 	position: relative;

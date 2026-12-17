@@ -61,8 +61,7 @@ function attachNegations(cards: Card[], excludedTags: Tag[]): Card[] {
 
 		// Event cards must not have negations: negation is a display/selection
 		// variant and must not change timed-event or target semantics mid-game.
-		const isEventCard =
-			card.tags.includes(Tag.EVENT) || negatedCard.tags.includes(Tag.EVENT);
+		const isEventCard = card.tags.includes(Tag.EVENT) || negatedCard.tags.includes(Tag.EVENT);
 		if (isEventCard) {
 			return card;
 		}
