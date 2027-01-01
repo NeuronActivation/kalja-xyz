@@ -41,6 +41,31 @@ async function startTwoPlayerGame(page: Page) {
   await expect(page.locator("progress")).toHaveAttribute("value", "1");
 }
 
+async function mockNegationCards(page: Page) {
+  await page.route("**/cards/cards.json", async (route) => {
+    await route.fulfill({
+      json: {
+        cards: [
+          {
+            id: 149,
+            title: { en: "Guys' night", fi: "Äijien ilta" },
+            description: { en: "Every male must drink.", fi: "Kaikki miehet juovat." },
+            tags: ["classic"],
+            negationId: 150,
+          },
+          {
+            id: 150,
+            title: { en: "Girls' night", fi: "Tyttöjen ilta" },
+            description: { en: "Every woman must drink.", fi: "Kaikki naiset juovat." },
+            tags: ["classic"],
+            negationId: 149,
+          },
+        ],
+      },
+    });
+  });
+}
+
 test("requires two players and lets players be removed in the lobby", async ({
   page,
 }) => {
@@ -150,6 +175,28 @@ test("rerolls the current card", async ({ page }) => {
   await page.getByRole("button", { name: "Reroll" }).click();
   await expect(page.locator("main article h2")).toHaveText("Rerolled card");
   await expect(page.locator("main article p")).toHaveText("A replacement card");
+  await expect(page.locator("progress")).toHaveAttribute("value", "1");
+});
+
+test("shows the negation button and replaces the card without advancing", async ({
+  page,
+}) => {
+  await mockNegationCards(page);
+  await openLobby(page);
+  await addPlayer(page, "Alice");
+  await addPlayer(page, "Bob");
+  await setTwoCards(page);
+  await page.getByRole("button", { name: "Let's get drinking" }).click();
+
+  const cardTitle = await page.locator("main article h2").textContent();
+  await expect(page.getByRole("button", { name: "Negation" })).toBeVisible();
+  await page.getByRole("button", { name: "Negation" }).click();
+
+  await expect(page.locator("main article h2")).not.toHaveText(cardTitle!);
+  await expect(page.locator("progress")).toHaveAttribute("value", "1");
+
+  await page.getByRole("button", { name: "Negation" }).click();
+  await expect(page.locator("main article h2")).toHaveText(cardTitle!);
   await expect(page.locator("progress")).toHaveAttribute("value", "1");
 });
 

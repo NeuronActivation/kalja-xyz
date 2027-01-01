@@ -1,7 +1,10 @@
 import { get, writable } from 'svelte/store';
 import { ApplicationState } from '#lib/constants/applicationState.ts';
 import { DEFAULT_CARD_AMOUNT } from '#lib/constants/cardAmount.ts';
+import { Language } from '#lib/constants/language.ts';
+import type { LanguageSpecificCard } from '#lib/interfaces/card.ts';
 import type { GameState } from '#lib/interfaces/gameState.ts';
+import { languageData } from '#lib/stores/languageData.ts';
 import { languageStore } from '#lib/stores/languageStore.ts';
 import { Tag } from '#lib/constants/tag.ts';
 import * as analytics from '#lib/utils/analytics.ts';
@@ -135,6 +138,59 @@ function createGameStore() {
 			const { currentCardIndex, includedTags, excludedTags } = get(gameStore);
 			await loadSingleCard(currentCardIndex, includedTags, excludedTags);
 			gameStore.updateCards();
+		},
+		negate: () => {
+			update((state) => {
+				const card = state.cards[state.currentCardIndex];
+				if (!card?.negation) return state;
+
+				const negatedId = card.negation.id;
+				const pairIds = new Set([card.id, negatedId]);
+				const toNegation = (current: LanguageSpecificCard): LanguageSpecificCard => {
+					if (!current.negation) return current;
+					return {
+						id: current.negation.id,
+						title: current.negation.title,
+						description: current.negation.description,
+						timedEvent: current.negation.timedEvent,
+						targetPlayer: current.negation.targetPlayer,
+						tags: current.negation.tags,
+						negationId: current.negation.negationId,
+						negation: {
+							id: current.id,
+							title: current.title,
+							description: current.description,
+							timedEvent: current.timedEvent,
+							targetPlayer: current.targetPlayer,
+							tags: current.tags,
+							negationId: current.negationId,
+						},
+					};
+				};
+
+				const isPairCard = (c: LanguageSpecificCard) =>
+					pairIds.has(c.id) || (c.negationId !== undefined && pairIds.has(c.negationId));
+
+				const updatedCards = state.cards.map((c) => (isPairCard(c) ? toNegation(c) : c));
+
+				// Keep the language store in sync so rerolls/language switches don't resurrect
+				// the original card.
+				languageData.update((data) => {
+					if (!data) return data;
+					for (const lang of Object.values(Language)) {
+						const langData = data[lang];
+						if (!langData?.cards) continue;
+						langData.cards = langData.cards.map((c) =>
+							isPairCard(c) ? toNegation(c) : c,
+						);
+					}
+					return { ...data };
+				});
+
+				const updatedState = { ...state, cards: updatedCards };
+				saveGameState(updatedState);
+				return updatedState;
+			});
 		},
 		replay: async () => {
 			const { includedTags, excludedTags } = get(gameStore);

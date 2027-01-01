@@ -14,6 +14,8 @@
     "back-to-start": "Takaisin alkuun",
     "replay": "Pelaa uudelleen",
     "reroll": "Vaihda kortti",
+    "negation": "Vastakohta",
+    "negation-tooltip": "Näytä vastakkainen kortti",
     "select-tags": "Tagit",
     "select-language": "Valitse kieli",
     "language-selection": "Kielen valinta",
